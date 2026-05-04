@@ -469,15 +469,11 @@ async function aiLookupModal() {
     sv('mFiber',    (data.fiber_g   || 0).toFixed(1));
     sv('mSugar',    (data.sugar_g   || 0).toFixed(1));
     if (data.portion_size) sv('mPortion', data.portion_size);
+    sv('mQuantity', 1);
     sv('mPortionGrams', grams);
     const src = data.source === 'ai' ? '🤖 AI-estimated' : '📂 From database';
-    statusEl.textContent = `✅ ${src} — edit portion grams below to auto-recalculate`;
+    statusEl.textContent = `✅ ${src} — edit Quantity or Weight to auto-recalculate`;
     statusEl.style.color = 'var(--accent)';
-    // Wire up auto-recalc
-    const gramsInput = document.getElementById('mPortionGrams');
-    if (gramsInput) {
-      gramsInput.oninput = recalcFromGrams;
-    }
   } catch(err) {
     statusEl.textContent = '❌ ' + err.message;
     statusEl.style.color = 'var(--red)';
@@ -489,6 +485,22 @@ async function aiLookupModal() {
 function recalcFromGrams() {
   if (!_baseNutrition) return;
   const grams = parseFloat(document.getElementById('mPortionGrams').value) || 0;
+  // Update the quantity field automatically based on original base grams
+  const q = grams / _baseNutrition.grams;
+  sv('mQuantity', q.toFixed(q % 1 === 0 ? 0 : 2));
+  _applyNutritionGrams(grams);
+}
+
+function recalcFromQuantity() {
+  if (!_baseNutrition) return;
+  const qty = parseFloat(document.getElementById('mQuantity').value) || 0;
+  // Update the grams field automatically based on multiplier
+  const grams = qty * _baseNutrition.grams;
+  sv('mPortionGrams', Math.round(grams));
+  _applyNutritionGrams(grams);
+}
+
+function _applyNutritionGrams(grams) {
   const b = _baseNutrition.per_gram;
   sv('mCalories', (b.calories  * grams).toFixed(1));
   sv('mProtein',  (b.protein_g * grams).toFixed(1));
@@ -612,6 +624,7 @@ function prefillModal(data) {
   };
   sv('mFoodName', data.food_name || data.name || '');
   sv('mPortion',  data.portion || data.portion_size || '');
+  sv('mQuantity', 1);
   sv('mPortionGrams', grams);
   sv('mCalories', (data.calories  || 0).toFixed(1));
   sv('mProtein',  (data.protein_g || 0).toFixed(1));
@@ -621,7 +634,7 @@ function prefillModal(data) {
   sv('mSugar',    (data.sugar_g   || 0).toFixed(1));
   const statusEl = document.getElementById('aiLookupStatus');
   if (statusEl) {
-    statusEl.textContent = '✅ Edit "Portion Weight (g)" to auto-adjust all macros';
+    statusEl.textContent = '✅ Edit "Quantity" or "Weight" to auto-adjust all macros';
     statusEl.style.color = 'var(--accent)';
   }
 }
