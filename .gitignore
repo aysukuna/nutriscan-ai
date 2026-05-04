@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+backend/calorie_tracker.db
+.DS_Store

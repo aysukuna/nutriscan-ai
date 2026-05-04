@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NutriScan AI – Smart Calorie & Nutrition Tracker</title>
+  <meta name="description" content="AI-powered food recognition and personalised nutrition tracking for General, Diabetic, and Gym/Fitness users."/>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+
+<!-- Background orbs -->
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Mobile top bar (visible only on small screens) -->
+<div class="mobile-topbar" id="mobileTopbar">
+  <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="topbar-logo">NutriScan AI</div>
+  <div class="topbar-avatar" id="topbarAvatar">U</div>
+</div>
+
+<!-- Sidebar overlay (tap to close on mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+
+<!-- ========== AUTH VIEW ========== -->
+<div id="authView">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">🥗</div>
+        <h1>NutriScan AI</h1>
+        <p>Your intelligent nutrition companion</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="you@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="loginPassword" placeholder="••••••••" required/>
+        </div>
+        <button class="btn btn-primary btn-full mt-2" type="submit" id="loginBtn">
+          <span id="loginBtnText">Sign In</span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input class="form-input" type="text" id="regUsername" placeholder="johndoe" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" id="regFullName" placeholder="John Doe"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="regEmail" placeholder="you@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="regPassword" placeholder="Min 6 characters" required/>
+        </div>
+        <button class="btn btn-primary btn-full mt-2" type="submit" id="registerBtn">
+          <span id="registerBtnText">Create Account</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PROFILE SETUP VIEW ========== -->
+<div id="profileSetupView" class="hidden">
+  <div class="auth-wrapper">
+    <div class="auth-card" style="max-width:520px">
+      <div class="auth-logo">
+        <div class="logo-icon">⚙️</div>
+        <h1>Setup Your Profile</h1>
+        <p>Personalise your nutrition goals</p>
+      </div>
+      <form onsubmit="handleProfileSetup(event)">
+        <div class="form-group">
+          <label class="form-label">Profile Type</label>
+          <div class="profile-cards">
+            <div class="profile-card-option selected" data-type="general" onclick="selectProfile('general')">
+              <span class="icon">🌿</span>
+              <div class="label">General</div>
+              <div class="desc">Balanced healthy lifestyle</div>
+            </div>
+            <div class="profile-card-option" data-type="diabetic" onclick="selectProfile('diabetic')">
+              <span class="icon">💉</span>
+              <div class="label">Diabetic</div>
+              <div class="desc">Low-carb glucose management</div>
+            </div>
+            <div class="profile-card-option" data-type="gym" onclick="selectProfile('gym')">
+              <span class="icon">🏋️</span>
+              <div class="label">Gym / Fitness</div>
+              <div class="desc">High-protein performance</div>
+            </div>
+          </div>
+          <input type="hidden" id="profileType" value="general"/>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input class="form-input" type="number" id="profileAge" placeholder="25" min="10" max="120" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select class="form-select" id="profileGender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            <input class="form-input" type="number" id="profileWeight" placeholder="70" min="20" max="300" step="0.1" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Height (cm)</label>
+            <input class="form-input" type="number" id="profileHeight" placeholder="170" min="100" max="250" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Activity Level</label>
+          <select class="form-select" id="profileActivity">
+            <option value="sedentary">Sedentary (desk job, little exercise)</option>
+            <option value="light">Light (1–3 days/week)</option>
+            <option value="moderate" selected>Moderate (3–5 days/week)</option>
+            <option value="active">Active (6–7 days/week)</option>
+            <option value="very_active">Very Active (athlete / physical job)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full mt-2" type="submit" id="profileBtn">
+          <span id="profileBtnText">Calculate My Goals 🎯</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== APP VIEW ========== -->
+<div id="appView" class="hidden">
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🥗</div>
+        <span class="logo-text">NutriScan AI</span>
+      </div>
+
+      <span class="nav-section-label">Main</span>
+      <button class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" id="nav-scan" onclick="showPage('scan')">
+        <span class="nav-icon">📷</span> Food Scanner
+      </button>
+      <button class="nav-item" id="nav-log" onclick="showPage('log')">
+        <span class="nav-icon">📝</span> Food Log
+      </button>
+      <button class="nav-item" id="nav-history" onclick="showPage('history')">
+        <span class="nav-icon">📈</span> History
+      </button>
+
+      <span class="nav-section-label">Account</span>
+      <button class="nav-item" id="nav-profile" onclick="showPage('profile')">
+        <span class="nav-icon">👤</span> My Profile
+      </button>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user">
+          <div class="user-avatar" id="sidebarAvatar">U</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebarName">User</div>
+            <div class="user-type" id="sidebarType">General</div>
+          </div>
+        </div>
+        <button class="nav-item mt-1" onclick="handleLogout()">
+          <span class="nav-icon">🚪</span> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Dashboard Page -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h2 class="page-title">Good Morning, <span id="dashGreetName">User</span>! 👋</h2>
+            <p class="page-subtitle" id="dashDate">Today's nutrition summary</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showPage('scan')">+ Scan Food</button>
+        </div>
+
+        <!-- Calorie Progress Bar -->
+        <div class="calorie-bar-card">
+          <div class="calorie-bar-header">
+            <span class="calorie-bar-title">🔥 Daily Calorie Progress</span>
+            <span class="calorie-bar-numbers"><span id="dashCalConsumed">0</span> / <span id="dashCalGoal">2000</span> kcal</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="calProgressBar" style="width:0%"></div>
+          </div>
+          <div class="calorie-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>Consumed</span>
+            <span class="legend-item"><span class="legend-dot" style="background:rgba(255,255,255,0.1)"></span>Remaining: <strong id="dashCalRemaining">2000</strong> kcal</span>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card calories">
+            <span class="stat-icon">🔥</span>
+            <div class="stat-value" id="statCalories">0</div>
+            <div class="stat-label">Calories Consumed</div>
+            <div class="stat-sub">Goal: <span id="statCalGoal">2000</span> kcal</div>
+          </div>
+          <div class="stat-card protein">
+            <span class="stat-icon">🥩</span>
+            <div class="stat-value" id="statProtein">0g</div>
+            <div class="stat-label">Protein</div>
+            <div class="stat-sub">Goal: <span id="statProteinGoal">50</span>g</div>
+          </div>
+          <div class="stat-card carbs">
+            <span class="stat-icon">🌾</span>
+            <div class="stat-value" id="statCarbs">0g</div>
+            <div class="stat-label">Carbohydrates</div>
+            <div class="stat-sub">Goal: <span id="statCarbGoal">250</span>g</div>
+          </div>
+          <div class="stat-card fat">
+            <span class="stat-icon">🥑</span>
+            <div class="stat-value" id="statFat">0g</div>
+            <div class="stat-label">Fats</div>
+            <div class="stat-sub">Goal: <span id="statFatGoal">65</span>g</div>
+          </div>
+        </div>
+
+        <!-- Macro Rings -->
+        <div class="macro-rings">
+          <div class="macro-ring-card">
+            <div class="ring-container">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <circle class="ring-bg" cx="55" cy="55" r="46"/>
+                <circle class="ring-progress" id="ringProtein" cx="55" cy="55" r="46" stroke="#22d3a0" stroke-dasharray="289" stroke-dashoffset="289"/>
+              </svg>
+              <div class="ring-text">
+                <span class="ring-pct" id="ringProteinPct" style="color:#22d3a0">0%</span>
+                <span class="ring-unit">protein</span>
+              </div>
+            </div>
+            <div class="macro-name">Protein</div>
+            <div class="macro-detail"><span id="ringProteinG">0</span>g / <span id="ringProteinGoal">50</span>g</div>
+          </div>
+          <div class="macro-ring-card">
+            <div class="ring-container">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <circle class="ring-bg" cx="55" cy="55" r="46"/>
+                <circle class="ring-progress" id="ringCarbs" cx="55" cy="55" r="46" stroke="#38bdf8" stroke-dasharray="289" stroke-dashoffset="289"/>
+              </svg>
+              <div class="ring-text">
+                <span class="ring-pct" id="ringCarbsPct" style="color:#38bdf8">0%</span>
+                <span class="ring-unit">carbs</span>
+              </div>
+            </div>
+            <div class="macro-name">Carbohydrates</div>
+            <div class="macro-detail"><span id="ringCarbsG">0</span>g / <span id="ringCarbsGoal">250</span>g</div>
+          </div>
+          <div class="macro-ring-card">
+            <div class="ring-container">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <circle class="ring-bg" cx="55" cy="55" r="46"/>
+                <circle class="ring-progress" id="ringFat" cx="55" cy="55" r="46" stroke="#fb923c" stroke-dasharray="289" stroke-dashoffset="289"/>
+              </svg>
+              <div class="ring-text">
+                <span class="ring-pct" id="ringFatPct" style="color:#fb923c">0%</span>
+                <span class="ring-unit">fat</span>
+              </div>
+            </div>
+            <div class="macro-name">Fats</div>
+            <div class="macro-detail"><span id="ringFatG">0</span>g / <span id="ringFatGoal">65</span>g</div>
+          </div>
+        </div>
+
+        <!-- Today's Meals -->
+        <div class="meal-section">
+          <div class="meal-section-header">
+            <span class="meal-section-title">🍽️ Today's Meals</span>
+            <button class="btn btn-secondary btn-sm" onclick="openAddFoodModal()">+ Add Food</button>
+          </div>
+          <div id="dashMealList">
+            <div class="empty-state"><div class="empty-icon">🍽️</div><p>No food logged yet today.<br/>Scan or add food to get started!</p></div>
+          </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="recommendations-card">
+          <div class="meal-section-header">
+            <span class="meal-section-title">🤖 AI Recommendations</span>
+            <span class="badge" id="profileBadge">General</span>
+          </div>
+          <div id="dashRecommendations">
+            <div class="rec-item">Log your meals to get personalised AI recommendations! 💡</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scan Page -->
+      <div class="page" id="page-scan">
+        <div class="page-header">
+          <h2 class="page-title">📷 Food Scanner</h2>
+          <p class="page-subtitle">Use live camera or upload a photo — AI identifies food & nutrition instantly</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+          <div>
+            <!-- Camera controls -->
+            <div style="display:flex;gap:.75rem;margin-bottom:.75rem;flex-wrap:wrap">
+              <button class="btn btn-primary" id="startCameraBtn" onclick="startCamera()">📹 Live Camera</button>
+              <button class="btn btn-secondary" id="stopCameraBtn" style="display:none" onclick="stopCamera()">⏹ Stop Camera</button>
+              <button class="btn btn-green" id="captureBtn" style="display:none" onclick="captureAndAnalyze()">📸 Capture</button>
+            </div>
+            <!-- Live camera feed -->
+            <div id="cameraFeed" style="display:none;border-radius:16px;overflow:hidden;background:#000;margin-bottom:.75rem;position:relative">
+              <video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:300px;object-fit:cover;display:block"></video>
+              <div style="position:absolute;top:.5rem;left:.5rem;background:rgba(255,0,0,.7);color:#fff;padding:.2rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700;animation:pulse 1.5s infinite">● LIVE</div>
+            </div>
+            <canvas id="cameraCanvas" style="display:none"></canvas>
+
+            <div class="scan-upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="onDragOver(event)" ondrop="onDrop(event)">
+              <div class="upload-icon">📷</div>
+              <h3>Drop food image here</h3>
+              <p>or click to browse • JPEG, PNG, WebP</p>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" onchange="onFileSelect(event)"/>
+            <div class="scan-preview" id="scanPreview">
+              <img id="previewImg" src="" alt="Food preview"/>
+              <div style="display:flex;gap:.75rem">
+                <button class="btn btn-primary" onclick="analyzeFood()" id="analyzeBtn">🔍 Analyze Food</button>
+                <button class="btn btn-secondary" onclick="resetScan()">✕ Clear</button>
+              </div>
+            </div>
+
+            <!-- Smart Search -->
+            <div class="meal-section mt-2">
+              <div class="meal-section-title mb-1">🔍 Search Food (AI-Powered)</div>
+              <div class="scan-food-search">
+                <input class="form-input" type="text" id="foodSearchInput" placeholder="Any food — AI fills nutrition automatically" style="flex:1"/>
+                <button class="btn btn-secondary" onclick="searchFood()">Search</button>
+              </div>
+              <div id="searchResult" class="mt-1"></div>
+            </div>
+          </div>
+
+          <div>
+            <div id="scanResultArea">
+              <div class="scan-result" style="text-align:center;padding:3rem 2rem;opacity:.5">
+                <div style="font-size:3rem;margin-bottom:1rem">🔍</div>
+                <p>Scan result will appear here</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Food Log Page -->
+      <div class="page" id="page-log">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h2 class="page-title">📝 Food Log</h2>
+            <p class="page-subtitle">Track everything you eat today</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddFoodModal()">+ Add Food</button>
+        </div>
+        <div id="logMealList">
+          <div class="empty-state"><div class="empty-icon">📝</div><p>No food logged yet. Start scanning or add manually!</p></div>
+        </div>
+      </div>
+
+      <!-- History Page -->
+      <div class="page" id="page-history">
+        <div class="page-header">
+          <h2 class="page-title">📈 Nutrition History</h2>
+          <p class="page-subtitle">7-day calorie and macronutrient trends</p>
+        </div>
+        <div class="chart-card">
+          <div class="flex justify-between items-center">
+            <span style="font-weight:600">Daily Calories (last 7 days)</span>
+            <span style="font-size:.8rem;color:var(--text-secondary)">Goal line shown</span>
+          </div>
+          <div class="bar-chart" id="historyChart"></div>
+        </div>
+        <div class="meal-section">
+          <div class="meal-section-title mb-1">📋 Daily Summaries</div>
+          <div id="historyList"><div class="empty-state"><div class="empty-icon">📈</div><p>No history available yet.</p></div></div>
+        </div>
+      </div>
+
+      <!-- Profile Page -->
+      <div class="page" id="page-profile">
+        <div class="page-header">
+          <h2 class="page-title">👤 My Profile</h2>
+          <p class="page-subtitle">View and update your personal details</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+          <div class="meal-section">
+            <div class="meal-section-title mb-2">Personal Information</div>
+            <div id="profileInfoCard"></div>
+            <button class="btn btn-secondary btn-full mt-2" onclick="showPage('profileEdit')">✏️ Edit Profile</button>
+          </div>
+          <div class="meal-section">
+            <div class="meal-section-title mb-2">🎯 Daily Goals</div>
+            <div id="profileGoalsCard"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Add Food Modal -->
+<div class="modal-backdrop hidden" id="addFoodModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">➕ Add Food Entry</span>
+      <button class="modal-close" onclick="closeAddFoodModal()">✕</button>
+    </div>
+    <form onsubmit="handleAddFood(event)">
+      <div class="form-group">
+        <label class="form-label">Food Name *</label>
+        <div style="display:flex;gap:.5rem">
+          <input class="form-input" type="text" id="mFoodName" placeholder="Type food name, then click AI Lookup" required style="flex:1"/>
+          <button type="button" class="btn btn-secondary" id="aiLookupBtn" onclick="aiLookupModal()" style="white-space:nowrap">🤖 AI Lookup</button>
+        </div>
+        <div id="aiLookupStatus" style="font-size:.8rem;color:var(--accent);margin-top:.3rem"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Meal Type</label>
+          <select class="form-select" id="mMealType">
+            <option value="breakfast">🌅 Breakfast</option>
+            <option value="lunch">☀️ Lunch</option>
+            <option value="dinner">🌙 Dinner</option>
+            <option value="snack" selected>🍎 Snack</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Portion Size</label>
+          <input class="form-input" type="text" id="mPortion" placeholder="e.g. 100g, 1 cup"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Portion Weight (g) <span style="color:var(--accent);font-size:.75rem">— adjusts nutrition automatically</span></label>
+        <input class="form-input" type="number" id="mPortionGrams" placeholder="e.g. 150" min="1" step="1" oninput="recalcFromGrams()"/>
+        <div class="portion-hint" id="portionHint"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Calories (kcal) *</label>
+          <input class="form-input" type="number" id="mCalories" step="0.1" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Protein (g) *</label>
+          <input class="form-input" type="number" id="mProtein" step="0.1" value="0" required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Carbohydrates (g) *</label>
+          <input class="form-input" type="number" id="mCarbs" step="0.1" value="0" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fats (g) *</label>
+          <input class="form-input" type="number" id="mFat" step="0.1" value="0" required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Fibre (g)</label>
+          <input class="form-input" type="number" id="mFiber" step="0.1" value="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sugar (g)</label>
+          <input class="form-input" type="number" id="mSugar" step="0.1" value="0"/>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full mt-2" type="submit">Log Food Entry</button>
+    </form>
+  </div>
+</div>
+
+<script src="assets/camera.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
